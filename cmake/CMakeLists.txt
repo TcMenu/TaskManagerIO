@@ -11,7 +11,11 @@ add_library(TaskManagerIO
         ../src/platform/ThreadHelperCode.cpp
 )
 
-if (BUILD_FOR_STM32CUBE)
+if (BUILD_FOR_ZEPHYR_WEST)
+    target_compile_definitions(TaskManagerIO
+            PUBLIC BUILD_FOR_ZEPHYR_WEST=1 IO_LOGGING_DEBUG=1 -D_DEFAULT_SOURCE
+    )
+elseif (BUILD_FOR_STM32CUBE)
     target_compile_definitions(TaskManagerIO
             PUBLIC BUILD_FOR_STM32CUBE_CMAKE=1 IO_LOGGING_DEBUG=1
     )
@@ -38,6 +42,9 @@ if(TARGET pico_stdlib AND TARGET pico_sync)
 elseif (TARGET stm32cubemx)
     message("Build is stm32cube adding stm32cubemx")
     target_link_libraries(TaskManagerIO PUBLIC stm32cubemx)
+elseif (TARGET zephyr_interface)
+    message("Build is zephyr adding zephyr_interface")
+    target_link_libraries(TaskManagerIO PUBLIC zephyr_interface)
 endif()
 
 if (BUILD_NATIVE_TESTS)
